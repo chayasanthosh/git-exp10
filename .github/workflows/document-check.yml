@@ -1,0 +1,32 @@
+
+name: Document CI
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  document-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install document-check dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dos2unix
+
+      - name: Test required documents
+        run: |
+          dos2unix README.md project-plan.txt
+          test -s README.md
+          test -s project-plan.txt
+          echo "PASS: required documents exist."
+
+      - name: Test approved project status
+        run: |
+          grep -Fxq "Status: Approved" project-plan.txt
+          echo "PASS: project status is Approved."
